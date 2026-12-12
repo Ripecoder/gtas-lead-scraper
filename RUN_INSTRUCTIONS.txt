@@ -1,0 +1,57 @@
+WhatsApp Drip Lead Launcher - Run Instructions
+================================================
+
+Prerequisites
+-------------
+- Python 3 installed
+- openpyxl library:  pip install openpyxl
+- Google Chrome or Chromium installed on Linux
+  (one of: google-chrome, google-chrome-stable, chromium, chromium-browser)
+
+Step 1: Prepare your master leads file
+--------------------------------------
+Place a file named `leads.xlsx` in the same folder as the scripts, with columns:
+  phone, company_name, address, hub, status, opened_at
+
+Rows with status "pending" (or blank) will be used. Other statuses are skipped.
+
+Step 2: Split master leads into 4 files
+---------------------------------------
+Run:
+  python3 split_leads.py --input leads.xlsx
+
+This creates:
+  leads_1.xlsx, leads_2.xlsx, leads_3.xlsx, leads_4.xlsx
+
+Each file preserves the exact header row and prints how many rows were written.
+Run without --input to use the default "leads.xlsx".
+
+Step 3: Launch WhatsApp drafts from one file
+--------------------------------------------
+Run (example for leads_1.xlsx, Chrome profile "Profile 1"):
+  python3 drip_launcher.py --file leads_1.xlsx --profile "Profile 1" --limit 25
+
+Arguments:
+  --file   (required) Path to one of the split Excel files (leads_1..4.xlsx)
+  --profile (required) Chrome profile folder name inside ~/.config/google-chrome/
+                         Examples: "Default", "Profile 1", "Profile 2", "Profile 3"
+  --limit  (optional) Max leads to process (default 25; use 50 for full runs)
+
+What happens per lead:
+- Opens a Chrome tab to WhatsApp Web with a pre-filled draft message
+- Leaves the message in the draft box for YOU to manually press Enter
+- Immediately marks the row status="opened" and saved, so restarts never duplicate
+- Sleeps a random 4-8 minutes before the next contact
+
+Step 4: Repeat for remaining files
+----------------------------------
+Run drip_launcher.py once per split file, using a different Chrome profile if desired:
+  python3 drip_launcher.py --file leads_2.xlsx --profile "Profile 2" --limit 25
+  python3 drip_launcher.py --file leads_3.xlsx --profile "Profile 3" --limit 25
+  python3 drip_launcher.py --file leads_4.xlsx --profile Default --limit 25
+
+Notes
+-----
+- No Selenium / neonize / DOM automation is used.
+- Chrome must be installed and detectable by shutil.which.
+- If Chrome is not found, the script exits with a clear error message.
